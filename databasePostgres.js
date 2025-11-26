@@ -1,41 +1,41 @@
-import { randomUUID } from "code: crypto";
+import { randomUUID } from "node:crypto";
 import { sql } from "./sql.js";
-import { title } from "process";
 
-export class DatabasePostgres{
-    async list(search){
-        let result;
+export class DatabasePostegres {
+  async list(search) {
+    let result;
 
-        if(search){
-            result = await sql`SELECT * FROM videos WHERE title ILIKE ${'%' + search + '%' }`;
-        }else{
-            result = await sql`SELECT * FROM videos`;
-        }
-
-        //Garante que sempre retorna um array
-        return Array.isArray(result) ? result : result.rows || {}
-    }
-    async create(video){
-        const videoId = randomUUID();
-        const { title, description, duration } = video;
-
-        await sql`
-            INSERT INFO videos(id, title, description, duration)
-            VALUES ($(videoId), $(title), $(description), $(duration))
-        `;
+    if (search) {
+      result = await sql`SELECT * FROM videos WHERE title ILIKE ${'%' + search + '%'}`;
+    } else {
+      result = await sql`SELECT * FROM videos`;
     }
 
-    async update(id, video){
-        const { title, description, duration } = video;
+    // garante que sempre retorna um array
+    return Array.isArray(result) ? result : result.rows || [];
+  }
 
-        await sql`
-            UPDATE videos
-            SELECT title = $(title), description = $(description), duration = $(duration)
-            WHERE id = $(id)
-        `;
-    }
+  async create(video) {
+    const videoId = randomUUID();
+    const { title, description, duration } = video;
 
-    async delete(id){
-        await sql` DELETE FROM videos WHERE id = $(id)`;
-    } 
+    await sql`
+      INSERT INTO videos(id, title, description, duration)
+      VALUES (${videoId}, ${title}, ${description}, ${duration})
+    `;
+  }
+
+  async update(id, video) {
+    const { title, description, duration } = video;
+
+    await sql`
+      UPDATE videos
+      SET title = ${title}, description = ${description}, duration = ${duration}
+      WHERE id = ${id}
+    `;
+  }
+
+  async delete(id) {
+    await sql`DELETE FROM videos WHERE id = ${id}`;
+  }
 }
